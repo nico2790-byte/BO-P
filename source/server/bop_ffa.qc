@@ -9,11 +9,9 @@ float bop_bots_spawned;
 .float bop_next_fire;
 .float bop_next_move;
 
-// Forward declarations
 void() BOP_BotThink;
 void() BOP_BotRespawn;
 
-// Get bot count & score limit from your BO1 lobby menu cvars
 float() BOP_GetBotCount =
 {
     local float count;
@@ -32,7 +30,6 @@ float() BOP_GetScoreLimit =
     return limit;
 };
 
-// Pick a spawn point around the map
 entity() BOP_GetSpawnPoint =
 {
     local entity spot, best;
@@ -63,7 +60,6 @@ entity() BOP_GetSpawnPoint =
     return best;
 };
 
-// Give a BO1-style bot name
 string(float idx) BOP_GetBotName =
 {
     if (idx == 1) return "[BOT] Mason";
@@ -79,7 +75,6 @@ string(float idx) BOP_GetBotName =
     return "[BOT] Harper";
 };
 
-// Respawn a bot after being eliminated
 void() BOP_BotRespawn =
 {
     local entity spot;
@@ -98,25 +93,26 @@ void() BOP_BotRespawn =
     self.nextthink = time + 0.1;
 };
 
-// Bot death & FFA kill tracking
 void() BOP_BotDie =
 {
     local float limit;
+    local entity killer;
     limit = BOP_GetScoreLimit();
+    killer = self.enemy;
 
     self.bop_deaths = self.bop_deaths + 1;
     self.deadflag = DEAD_DEAD;
     self.takedamage = DAMAGE_NO;
     self.solid = SOLID_NOT;
 
-    if (enemy != world && enemy != self)
+    if (killer != world && killer != self)
     {
-        enemy.bop_kills = enemy.bop_kills + 1;
-        bprint(PRINT_HIGH, strcat(enemy.netname, " eliminated ", self.netname, " (", ftos(enemy.bop_kills), "/", ftos(limit), ")\n"));
+        killer.bop_kills = killer.bop_kills + 1;
+        bprint(strcat(killer.netname, " eliminated ", self.netname, " (", ftos(killer.bop_kills), "/", ftos(limit), ")\n"));
 
-        if (enemy.bop_kills >= limit)
+        if (killer.bop_kills >= limit)
         {
-            bprint(PRINT_HIGH, strcat("\n=== ", enemy.netname, " WINS THE FFA MATCH! ===\n"));
+            bprint(strcat("\n=== ", killer.netname, " WINS THE FFA MATCH! ===\n"));
             localcmd("restart\n");
             return;
         }
@@ -126,7 +122,6 @@ void() BOP_BotDie =
     self.nextthink = time + 2.5;
 };
 
-// Bot AI loop: scan for targets, aim based on difficulty, shoot, and roam
 void() BOP_BotThink =
 {
     local entity head, best_target;
@@ -136,13 +131,12 @@ void() BOP_BotThink =
     if (self.health <= 0)
         return;
 
-    diff = cvar("bop_diff"); // 0=Recruit, 1=Regular, 2=Hardened, 3=Veteran
+    diff = cvar("bop_diff");
     if (diff == 0)      { spread_amt = 0.24; fire_delay = 0.45; }
     else if (diff == 1) { spread_amt = 0.15; fire_delay = 0.28; }
     else if (diff == 2) { spread_amt = 0.08; fire_delay = 0.18; }
     else                { spread_amt = 0.03; fire_delay = 0.12; }
 
-    // 1. Scan for nearest visible target (you or other bots)
     best_target = world;
     best_dist = 1600;
     head = findradius(self.origin, 1600);
@@ -164,7 +158,6 @@ void() BOP_BotThink =
         head = head.chain;
     }
 
-    // 2. Combat: Face target and shoot
     if (best_target != world)
     {
         aim_vec = normalize(best_target.origin - self.origin);
@@ -181,12 +174,14 @@ void() BOP_BotThink =
             sound(self, CHAN_WEAPON, "weapons/m16/shoot.wav", 1, ATTN_NORM);
 
             if (trace_ent != world && trace_ent.takedamage)
+            {
+                trace_ent.enemy = self;
                 T_Damage(trace_ent, self, self, 22);
+            }
 
             self.bop_next_fire = time + fire_delay + (random() * 0.12);
         }
     }
-    // 3. Roam around the map
     else if (time >= self.bop_next_move)
     {
         self.angles_y = random() * 360;
@@ -197,7 +192,6 @@ void() BOP_BotThink =
     self.nextthink = time + 0.05;
 };
 
-// Spawn the chosen number of bots into the match
 void() BOP_SpawnBots =
 {
     local float i, total;
