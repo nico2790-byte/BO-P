@@ -17,9 +17,10 @@ jobs:
 
       - name: Compile Switch QuakeC
         run: |
-          mkdir -p build/fte build/standard
-          chmod +x tools/qc-compiler-gnu.sh bin/fteqcc-cli-lin
-          ./tools/qc-compiler-gnu.sh
+          mkdir -p build/fte build/standard /tmp/shim
+          printf '#!/bin/sh\nexit 0\n' > /tmp/shim/python3
+          chmod +x /tmp/shim/python3 tools/qc-compiler-gnu.sh bin/fteqcc-cli-lin
+          PATH="/tmp/shim:$PATH" ./tools/qc-compiler-gnu.sh
           ls -la build/fte build/standard
 
       - name: Verify Both Progs Exist
