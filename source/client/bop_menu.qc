@@ -14,7 +14,7 @@ float bop_class_perk = 0;      // 0=Sleight of Hand, 1=Lightweight, 2=Steady Aim
 float bop_bot_count = 6;       // 2 to 11 bots
 float bop_bot_diff = 1;        // 0=Recruit, 1=Regular, 2=Hardened, 3=Veteran
 
-float bop_map_idx = 0;         // 0=ndu, 1=warehouse
+float bop_map_idx = 0;         // 0..6 (7 maps total)
 float bop_score_idx = 1;       // 0=15, 1=30, 2=50, 3=100
 
 string(float idx) BOP_GetPrimaryName =
@@ -50,7 +50,12 @@ string(float idx) BOP_GetDiffName =
 string(float idx) BOP_GetMapName =
 {
     if (idx == 0) return "NACHT DER UNTOTEN (ndu)";
-    return "WAREHOUSE (warehouse)";
+    if (idx == 1) return "WAREHOUSE (warehouse)";
+    if (idx == 2) return "NUKETOWN (bop_nuketown)";
+    if (idx == 3) return "SUMMIT (bop_summit)";
+    if (idx == 4) return "DUST 2 (bop_dust2)";
+    if (idx == 5) return "HIJACKED (bop_hijacked)";
+    return "SHIPMENT (bop_shipment)";
 };
 
 float(float idx) BOP_GetScoreVal =
@@ -71,7 +76,7 @@ void(vector pos, string label, float row_idx) BOP_DrawRow =
     {
         col = '1 0.75 0.15'; // BO1 Gold highlight
         prefix = "> ";
-        drawfill(pos - '6 2 0', [340, 14], '1 0.75 0.15', 0.18, 0);
+        drawfill(pos - '6 2 0', [360, 14], '1 0.75 0.15', 0.18, 0);
     }
     else
     {
@@ -144,10 +149,13 @@ void() BOP_LaunchMatch =
 
     bop_menu_active = FALSE;
 
-    if (bop_map_idx == 0)
-        mapcmd = "map ndu\n";
-    else
-        mapcmd = "map warehouse\n";
+    if (bop_map_idx == 0) mapcmd = "map ndu\n";
+    else if (bop_map_idx == 1) mapcmd = "map warehouse\n";
+    else if (bop_map_idx == 2) mapcmd = "map bop_nuketown\n";
+    else if (bop_map_idx == 3) mapcmd = "map bop_summit\n";
+    else if (bop_map_idx == 4) mapcmd = "map bop_dust2\n";
+    else if (bop_map_idx == 5) mapcmd = "map bop_hijacked\n";
+    else mapcmd = "map bop_shipment\n";
 
     localcmd(mapcmd);
 };
@@ -212,7 +220,7 @@ float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
         }
         else if (bop_menu_page == 3) // Map Settings
         {
-            if (bop_cursor == 0) bop_map_idx = (bop_map_idx + 1) % 2;
+            if (bop_cursor == 0) bop_map_idx = (bop_map_idx + 1) % 7;
             else if (bop_cursor == 1) bop_score_idx = (bop_score_idx + 1) & 3;
             else { bop_menu_page = 0; bop_cursor = 0; }
         }
