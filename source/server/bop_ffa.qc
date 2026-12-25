@@ -97,6 +97,7 @@ void() BOP_BotDie =
 {
     local float limit;
     local entity killer;
+    local string msg;
     limit = BOP_GetScoreLimit();
     killer = self.enemy;
 
@@ -108,11 +109,20 @@ void() BOP_BotDie =
     if (killer != world && killer != self)
     {
         killer.bop_kills = killer.bop_kills + 1;
-        bprint(strcat(killer.netname, " eliminated ", self.netname, " (", ftos(killer.bop_kills), "/", ftos(limit), ")\n"));
+        msg = strcat(killer.netname, " eliminated ");
+        msg = strcat(msg, self.netname);
+        msg = strcat(msg, " (");
+        msg = strcat(msg, ftos(killer.bop_kills));
+        msg = strcat(msg, "/");
+        msg = strcat(msg, ftos(limit));
+        msg = strcat(msg, ")\n");
+        bprint(PRINT_HIGH, msg);
 
         if (killer.bop_kills >= limit)
         {
-            bprint(strcat("\n=== ", killer.netname, " WINS THE FFA MATCH! ===\n"));
+            msg = strcat("\n=== ", killer.netname);
+            msg = strcat(msg, " WINS THE FFA MATCH! ===\n");
+            bprint(PRINT_HIGH, msg);
             localcmd("restart\n");
             return;
         }
@@ -120,6 +130,28 @@ void() BOP_BotDie =
 
     self.think = BOP_BotRespawn;
     self.nextthink = time + 2.5;
+};
+
+void(entity targ, entity attacker, float dmg) BOP_ApplyDamage =
+{
+    local entity oself;
+    if (targ == world || targ.health <= 0)
+        return;
+
+    targ.enemy = attacker;
+    targ.health = targ.health - dmg;
+
+    if (targ.health <= 0)
+    {
+        targ.health = 0;
+        if (targ.th_die)
+        {
+            oself = self;
+            self = targ;
+            self.th_die();
+            self = oself;
+        }
+    }
 };
 
 void() BOP_BotThink =
@@ -174,10 +206,7 @@ void() BOP_BotThink =
             sound(self, CHAN_WEAPON, "sounds/weapons/colt/shoot.wav", 1, ATTN_NORM);
 
             if (trace_ent != world && trace_ent.takedamage)
-            {
-                trace_ent.enemy = self;
-                T_Damage(trace_ent, self, self, 22, 0);
-            }
+                BOP_ApplyDamage(trace_ent, self, 22);
 
             self.bop_next_fire = time + fire_delay + (random() * 0.12);
         }
