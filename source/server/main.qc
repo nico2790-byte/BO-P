@@ -69,6 +69,8 @@ void() StartFrame =
 	ai_movement_updates = 0;
 	framecount = framecount + 1;
 	Waypoint_UpdateMode();
+    if (!bop_bots_spawned && time > 1.5)
+        BOP_SpawnBots();
 
 	if (pathfind_test_running || waypoint_mode)
 		return;
