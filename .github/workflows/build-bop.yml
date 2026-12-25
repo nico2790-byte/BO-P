@@ -15,13 +15,17 @@ jobs:
       - name: Checkout Bot Ops Portable
         uses: actions/checkout@v4
 
-      - name: Show Container Build Script & Compile
+      - name: Compile Switch QuakeC
         run: |
-          cat /opt/scripts/build-quakec.sh
           mkdir -p build/fte build/standard
-          chmod +x bin/fteqcc-cli-lin
-          bin/fteqcc-cli-lin -DFTE -DCLIENT -O3 -Ono-compound_jumps -Wall -srcfile progs/csqc.src
-          bin/fteqcc-cli-lin -DFTE -O3 -Ono-compound_jumps -Wall -srcfile progs/ssqc.src
+          chmod +x tools/qc-compiler-gnu.sh bin/fteqcc-cli-lin
+          ./tools/qc-compiler-gnu.sh
+          ls -la build/fte build/standard
+
+      - name: Verify Both Progs Exist
+        run: |
+          test -f build/fte/csprogs.dat
+          find build -name "progs.dat" | grep -q "progs.dat"
 
       - name: Upload Switch Progs
         uses: actions/upload-artifact@v4
