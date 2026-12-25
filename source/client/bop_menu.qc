@@ -2,6 +2,7 @@
 // BOT OPS: PORTABLE - BO1 COMBAT TRAINING MENU
 // ==========================================
 
+var float bop_menu_initialized = FALSE;
 var float bop_menu_active = TRUE;
 var float bop_menu_page = 0;   // 0=Main, 1=Create-a-Class, 2=Bot Settings, 3=Map Settings
 var float bop_cursor = 0;
@@ -66,7 +67,6 @@ float(float idx) BOP_GetScoreVal =
     return 100;
 };
 
-// Helper to draw a single selectable menu row
 void(vector pos, string label, float row_idx) BOP_DrawRow =
 {
     local vector col;
@@ -74,7 +74,7 @@ void(vector pos, string label, float row_idx) BOP_DrawRow =
 
     if (bop_cursor == row_idx)
     {
-        col = '1 0.75 0.15'; // BO1 Gold highlight
+        col = '1 0.75 0.15';
         prefix = "> ";
         drawfill(pos - '6 2 0', [360, 14], '1 0.75 0.15', 0.18, 0);
     }
@@ -87,29 +87,39 @@ void(vector pos, string label, float row_idx) BOP_DrawRow =
     drawstring(pos, strcat(prefix, label), '9 9 0', col, 1, 0);
 };
 
-// Main Render Function (Call inside CSQC_UpdateView)
 void(float w, float h) BOP_RenderMenu =
 {
     local vector base;
+
+    // On first frame after map load, check if we already launched a match
+    if (!bop_menu_initialized)
+    {
+        bop_menu_initialized = TRUE;
+        if (cvar("bop_in_match") == 1)
+        {
+            bop_menu_active = FALSE;
+            localcmd("seta bop_in_match 0\n");
+            return;
+        }
+    }
+
     if (!bop_menu_active)
         return;
 
-    // Dark tactical backdrop
     drawfill([0, 0], [w, h], '0.03 0.03 0.04', 0.88, 0);
     base = [w * 0.12, h * 0.18];
 
-    // Header
     drawstring(base, "BOT OPS: PORTABLE // COMBAT TRAINING", '12 12 0', '1 0.75 0.15', 1, 0);
     drawstring(base + '0 18 0', "FREE-FOR-ALL LOBBY", '8 8 0', '0.6 0.6 0.65', 1, 0);
 
-    if (bop_menu_page == 0) // MAIN LOBBY MENU
+    if (bop_menu_page == 0)
     {
         BOP_DrawRow(base + '0 45 0', "START MATCH", 0);
         BOP_DrawRow(base + '0 65 0', "CREATE-A-CLASS", 1);
         BOP_DrawRow(base + '0 85 0', strcat("BOT SETTINGS (", ftos(bop_bot_count), " BOTS - ", BOP_GetDiffName(bop_bot_diff), ")"), 2);
         BOP_DrawRow(base + '0 105 0', strcat("MAP SETTINGS (", BOP_GetMapName(bop_map_idx), ")"), 3);
     }
-    else if (bop_menu_page == 1) // CREATE-A-CLASS
+    else if (bop_menu_page == 1)
     {
         drawstring(base + '0 32 0', "[ CREATE-A-CLASS ]", '9 9 0', '1 0.75 0.15', 1, 0);
         BOP_DrawRow(base + '0 52 0', strcat("PRIMARY:   ", BOP_GetPrimaryName(bop_class_primary)), 0);
@@ -117,14 +127,14 @@ void(float w, float h) BOP_RenderMenu =
         BOP_DrawRow(base + '0 92 0', strcat("PERK:      ", BOP_GetPerkName(bop_class_perk)), 2);
         BOP_DrawRow(base + '0 120 0', "< BACK TO LOBBY", 3);
     }
-    else if (bop_menu_page == 2) // BOT SETTINGS
+    else if (bop_menu_page == 2)
     {
         drawstring(base + '0 32 0', "[ BOT SETTINGS ]", '9 9 0', '1 0.75 0.15', 1, 0);
         BOP_DrawRow(base + '0 52 0', strcat("ENEMY BOTS: ", ftos(bop_bot_count)), 0);
         BOP_DrawRow(base + '0 72 0', strcat("DIFFICULTY: ", BOP_GetDiffName(bop_bot_diff)), 1);
         BOP_DrawRow(base + '0 100 0', "< BACK TO LOBBY", 2);
     }
-    else if (bop_menu_page == 3) // MAP & RULES SETTINGS
+    else if (bop_menu_page == 3)
     {
         drawstring(base + '0 32 0', "[ MAP SETTINGS ]", '9 9 0', '1 0.75 0.15', 1, 0);
         BOP_DrawRow(base + '0 52 0', strcat("MAP:         ", BOP_GetMapName(bop_map_idx)), 0);
@@ -139,13 +149,13 @@ void() BOP_LaunchMatch =
 {
     local string mapcmd;
 
-    // Push all menu settings into server cvars
     localcmd(strcat("seta bop_primary ", ftos(bop_class_primary), "\n"));
     localcmd(strcat("seta bop_secondary ", ftos(bop_class_secondary), "\n"));
     localcmd(strcat("seta bop_perk ", ftos(bop_class_perk), "\n"));
     localcmd(strcat("seta bop_bots ", ftos(bop_bot_count), "\n"));
     localcmd(strcat("seta bop_diff ", ftos(bop_bot_diff), "\n"));
     localcmd(strcat("seta bop_scorelimit ", ftos(BOP_GetScoreVal(bop_score_idx)), "\n"));
+    localcmd("seta bop_in_match 1\n");
 
     bop_menu_active = FALSE;
 
@@ -160,7 +170,6 @@ void() BOP_LaunchMatch =
     localcmd(mapcmd);
 };
 
-// Call inside CSQC_InputEvent when bop_menu_active == TRUE
 float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
 {
     local float max_rows;
@@ -172,7 +181,6 @@ float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
     else
         max_rows = 3;
 
-    // Navigate Up / Down (Keyboard arrows + Switch D-Pad & Left Stick)
     if (scanx == K_UPARROW || scanx == K_GP_DPAD_UP || scanx == K_GP_LTHUMB_UP)
     {
         bop_cursor = bop_cursor - 1;
@@ -186,7 +194,6 @@ float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
         return TRUE;
     }
 
-    // Back button (B / Escape)
     if (scanx == K_ESCAPE || scanx == K_GP_B)
     {
         if (bop_menu_page > 0)
@@ -197,7 +204,6 @@ float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
         return TRUE;
     }
 
-    // Select / Cycle Option (Enter / A button)
     if (scanx == K_ENTER || scanx == K_GP_A)
     {
         if (bop_menu_page == 0)
@@ -205,20 +211,20 @@ float(float evtype, float scanx, float chary, float devid) BOP_MenuInput =
             if (bop_cursor == 0) BOP_LaunchMatch();
             else { bop_menu_page = bop_cursor; bop_cursor = 0; }
         }
-        else if (bop_menu_page == 1) // Create-a-Class
+        else if (bop_menu_page == 1)
         {
             if (bop_cursor == 0) bop_class_primary = (bop_class_primary + 1) & 3;
             else if (bop_cursor == 1) bop_class_secondary = (bop_class_secondary + 1) % 3;
             else if (bop_cursor == 2) bop_class_perk = (bop_class_perk + 1) % 3;
             else { bop_menu_page = 0; bop_cursor = 0; }
         }
-        else if (bop_menu_page == 2) // Bot Settings
+        else if (bop_menu_page == 2)
         {
             if (bop_cursor == 0) { bop_bot_count = bop_bot_count + 1; if (bop_bot_count > 11) bop_bot_count = 2; }
             else if (bop_cursor == 1) bop_bot_diff = (bop_bot_diff + 1) & 3;
             else { bop_menu_page = 0; bop_cursor = 0; }
         }
-        else if (bop_menu_page == 3) // Map Settings
+        else if (bop_menu_page == 3)
         {
             if (bop_cursor == 0) bop_map_idx = (bop_map_idx + 1) % 7;
             else if (bop_cursor == 1) bop_score_idx = (bop_score_idx + 1) & 3;
