@@ -33,5 +33,6 @@ view_model.qc
 particles.qc
 chasecam.qc
 zombie.qc
+bop_menu.qc
 main.qc
 #endlist
