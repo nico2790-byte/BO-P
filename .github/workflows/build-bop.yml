@@ -18,7 +18,21 @@ jobs:
       - name: Generate Hash Table & Compile Switch QuakeC
         run: |
           mkdir -p build/fte build/standard /tmp/shim
-          printf '#!/bin/sh\necho "void() HashTable_Init = {};" > source/server/hash_table.qc\n' > /tmp/shim/python3
+          cat << 'EOF' > /tmp/shim/python3
+          #!/usr/bin/python3
+          import csv
+          with open("tools/asset_conversion_table.csv", newline="") as f:
+              rows = [r for r in csv.reader(f) if len(r) >= 2][1:]
+          with open("source/server/hash_table.qc", "w") as out:
+              out.write("struct asset_conversion_t { string old_path; string new_path; };\n")
+              out.write(f"asset_conversion_t asset_conversion_table[{max(len(rows), 1)}] = {{\n")
+              for i, r in enumerate(rows):
+                  comma = "," if i < len(rows) - 1 else ""
+                  out.write(f'    {{"{r[0].strip()}", "{r[1].strip()}"}}{comma}\n')
+              if not rows:
+                  out.write('    {"", ""}\n')
+              out.write("};\n")
+          EOF
           chmod +x /tmp/shim/python3 tools/qc-compiler-gnu.sh bin/fteqcc-cli-lin
           PATH="/tmp/shim:$PATH" ./tools/qc-compiler-gnu.sh
           ls -la build/fte build/standard
