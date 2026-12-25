@@ -15,11 +15,13 @@ jobs:
       - name: Checkout Bot Ops Portable
         uses: actions/checkout@v4
 
-      - name: Link Fork into Toolbox Workspace
+      - name: Initialize Toolbox Workspace
+        run: /entrypoint.sh fetch
+
+      - name: Copy Fork Code into Toolbox
         run: |
-          mkdir -p /workspace/repos
-          rm -rf /workspace/repos/quakec
-          ln -s "$GITHUB_WORKSPACE" /workspace/repos/quakec
+          rm -rf /workspace/repos/quakec/*
+          cp -r "$GITHUB_WORKSPACE"/. /workspace/repos/quakec/
 
       - name: Compile QuakeC
         run: /entrypoint.sh build-quakec
@@ -29,3 +31,4 @@ jobs:
         with:
           name: bot-ops-portable-switch
           path: /workspace/repos/quakec/build/standard/*
+          if-no-files-found: error
