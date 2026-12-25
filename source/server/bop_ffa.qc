@@ -171,12 +171,12 @@ void() BOP_BotThink =
             spread_z = (random() - 0.5) * (spread_amt * 0.5);
 
             traceline(self.origin + '0 0 24', self.origin + '0 0 24' + (aim_vec + spread) * 1600, FALSE, self);
-            sound(self, CHAN_WEAPON, "weapons/m16/shoot.wav", 1, ATTN_NORM);
+            sound(self, CHAN_WEAPON, "sounds/weapons/colt/shoot.wav", 1, ATTN_NORM);
 
             if (trace_ent != world && trace_ent.takedamage)
             {
                 trace_ent.enemy = self;
-                T_Damage(trace_ent, self, self, 22);
+                T_Damage(trace_ent, self, self, 22, 0);
             }
 
             self.bop_next_fire = time + fire_delay + (random() * 0.12);
@@ -201,6 +201,9 @@ void() BOP_SpawnBots =
         return;
 
     bop_bots_spawned = TRUE;
+    precache_model("models/ai/zfull.mdl");
+    precache_sound("sounds/weapons/colt/shoot.wav");
+
     total = BOP_GetBotCount();
 
     for (i = 1; i <= total; i = i + 1)
@@ -217,7 +220,7 @@ void() BOP_SpawnBots =
         bot.takedamage = DAMAGE_AIM;
         bot.th_die = BOP_BotDie;
 
-        setmodel(bot, "progs/player.mdl");
+        setmodel(bot, "models/ai/zfull.mdl");
         setsize(bot, '-16 -16 -24', '16 16 32');
         setorigin(bot, spot.origin + '0 0 16');
 
