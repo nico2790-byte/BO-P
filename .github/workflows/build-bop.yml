@@ -5,22 +5,27 @@ on:
   workflow_dispatch:
 
 jobs:
-  compile-quakec:
+  build-switch:
     runs-on: ubuntu-latest
     container: ghcr.io/nzp-team/toolbox:main
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout Bot Ops Portable
         uses: actions/checkout@v4
 
-      - name: Compile Client & Server QuakeC
+      - name: Link Fork into Toolbox Workspace
         run: |
-          fteqcc progs/csqc.src
-          fteqcc progs/ssqc.src
+          mkdir -p /workspace/repos
+          rm -rf /workspace/repos/quakec
+          ln -s "$GITHUB_WORKSPACE" /workspace/repos/quakec
 
-      - name: Upload Switch Progs Artifact
+      - name: Compile QuakeC
+        run: /entrypoint.sh build-quakec
+
+      - name: Upload Switch Progs
         uses: actions/upload-artifact@v4
         with:
-          name: bot-ops-portable-progs
-          path: |
-            *.dat
-            progs/*.dat
+          name: bot-ops-portable-switch
+          path: /workspace/repos/quakec/build/standard/*
