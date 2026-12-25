@@ -1,5 +1,6 @@
 #pragma noref 1
 #pragma target fte_5768
+#define FTE
 #pragma progs_dat "../build/fte/csprogs.dat"
 
 #pragma includedir "../source/client/"
