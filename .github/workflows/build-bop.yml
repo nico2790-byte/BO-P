@@ -1,0 +1,26 @@
+name: Build Bot Ops Portable
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  compile-quakec:
+    runs-on: ubuntu-latest
+    container: ghcr.io/nzp-team/toolbox:main
+    steps:
+      - name: Checkout Bot Ops Portable
+        uses: actions/checkout@v4
+
+      - name: Compile Client & Server QuakeC
+        run: |
+          fteqcc progs/csqc.src
+          fteqcc progs/ssqc.src
+
+      - name: Upload Switch Progs Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-ops-portable-progs
+          path: |
+            *.dat
+            progs/*.dat
