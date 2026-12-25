@@ -61,20 +61,21 @@ void() EndGame_UpdateCameras;
 float soak_swipes;
 void() BotSoak_Frame;
 #endif
+float bop_bots_spawned;
+void() BOP_SpawnBots;
 
 void() StartFrame =
 {
-	EndGame_UpdateCameras();
-	Player_MapControlsStartFrame();
-	ai_movement_updates = 0;
-	framecount = framecount + 1;
-	Waypoint_UpdateMode();
+    EndGame_UpdateCameras();
+    Player_MapControlsStartFrame();
+    ai_movement_updates = 0;
+    framecount = framecount + 1;
+    Waypoint_UpdateMode();
     if (!bop_bots_spawned && time > 1.5)
         BOP_SpawnBots();
 
-	if (pathfind_test_running || waypoint_mode)
-		return;
-
+    if (pathfind_test_running || waypoint_mode)
+        return;
 	if (bot_count) {
 		BotChat_Frame();
 		if (!in_endgame_sequence)
