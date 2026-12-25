@@ -1000,6 +1000,8 @@ noref void(float width, float height, float menushown) CSQC_UpdateView =
 		HUD_DrawElements();
 		Chat_Draw();
 		setlocaluserinfo(0, "in_menu", "0");
+BOP_RenderMenu(width, height);
+
 	}
 };
 
@@ -1102,6 +1104,8 @@ noref float(float evtype, float scanx, float chary, float devid) CSQC_InputEvent
 		last_input_was_gamepad = FALSE;
 		setlocaluserinfo(0, "using_gamepad", "0");
 	}
+if (BOP_MenuInput(evtype, scanx, chary, devid))
+    return TRUE;
 
 	if (current_menu != MENU_NONE)
 	{
