@@ -2,20 +2,20 @@
 // BOT OPS: PORTABLE - BO1 COMBAT TRAINING MENU
 // ==========================================
 
-float bop_menu_active = TRUE;
-float bop_menu_page = 0;   // 0=Main, 1=Create-a-Class, 2=Bot Settings, 3=Map Settings
-float bop_cursor = 0;
+var float bop_menu_active = TRUE;
+var float bop_menu_page = 0;   // 0=Main, 1=Create-a-Class, 2=Bot Settings, 3=Map Settings
+var float bop_cursor = 0;
 
 // Menu State Values
-float bop_class_primary = 0;   // 0=Commando, 1=MP5K, 2=L96A1, 3=AK-47
-float bop_class_secondary = 0; // 0=Python, 1=CZ75, 2=M1911
-float bop_class_perk = 0;      // 0=Sleight of Hand, 1=Lightweight, 2=Steady Aim
+var float bop_class_primary = 0;   // 0=Commando, 1=MP5K, 2=L96A1, 3=AK-47
+var float bop_class_secondary = 0; // 0=Python, 1=CZ75, 2=M1911
+var float bop_class_perk = 0;      // 0=Sleight of Hand, 1=Lightweight, 2=Steady Aim
 
-float bop_bot_count = 6;       // 2 to 11 bots
-float bop_bot_diff = 1;        // 0=Recruit, 1=Regular, 2=Hardened, 3=Veteran
+var float bop_bot_count = 6;       // 2 to 11 bots
+var float bop_bot_diff = 1;        // 0=Recruit, 1=Regular, 2=Hardened, 3=Veteran
 
-float bop_map_idx = 0;         // 0..6 (7 maps total)
-float bop_score_idx = 1;       // 0=15, 1=30, 2=50, 3=100
+var float bop_map_idx = 0;         // 0..6 (7 maps total)
+var float bop_score_idx = 1;       // 0=15, 1=30, 2=50, 3=100
 
 string(float idx) BOP_GetPrimaryName =
 {
