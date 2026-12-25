@@ -18,9 +18,9 @@ jobs:
       - name: Generate Hash Table & Compile Switch Progs
         run: |
           mkdir -p build/fte build/standard
-          python3 tools/qc_hash_generator.py -i tools/asset_conversion_table.csv -o source/server/hash_table.qc || true
+          python3 bin/qc_hash_generator.py -i tools/asset_conversion_table.csv -o source/server/hash_table.qc || true
           chmod +x bin/fteqcc-cli-lin
-          bin/fteqcc-cli-lin -O3 -Ono-compound_jumps -Wall -srcfile progs/csqc.src
+          bin/fteqcc-cli-lin -DFTE -O3 -Ono-compound_jumps -Wall -srcfile progs/csqc.src
           bin/fteqcc-cli-lin -O3 -Ono-compound_jumps -Wall -srcfile progs/ssqc.src
 
       - name: Upload Switch Progs
