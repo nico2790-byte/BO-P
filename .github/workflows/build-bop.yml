@@ -15,20 +15,19 @@ jobs:
       - name: Checkout Bot Ops Portable
         uses: actions/checkout@v4
 
-      - name: Initialize Toolbox Workspace
-        run: /entrypoint.sh fetch
-
-      - name: Copy Fork Code into Toolbox
+      - name: Generate Hash Table & Compile Switch Progs
         run: |
-          rm -rf /workspace/repos/quakec/*
-          cp -r "$GITHUB_WORKSPACE"/. /workspace/repos/quakec/
-
-      - name: Compile QuakeC
-        run: /entrypoint.sh build-quakec
+          mkdir -p build/fte build/standard
+          python3 tools/qc_hash_generator.py -i tools/asset_conversion_table.csv -o source/server/hash_table.qc || true
+          chmod +x bin/fteqcc-cli-lin
+          bin/fteqcc-cli-lin -O3 -Ono-compound_jumps -Wall -srcfile progs/csqc.src
+          bin/fteqcc-cli-lin -O3 -Ono-compound_jumps -Wall -srcfile progs/ssqc.src
 
       - name: Upload Switch Progs
         uses: actions/upload-artifact@v4
         with:
           name: bot-ops-portable-switch
-          path: /workspace/repos/quakec/build/standard/*
+          path: |
+            build/fte/*.dat
+            build/standard/*.dat
           if-no-files-found: error
