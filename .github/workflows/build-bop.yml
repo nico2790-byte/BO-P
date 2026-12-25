@@ -24,16 +24,16 @@ jobs:
           with open("tools/asset_conversion_table.csv", newline="") as f:
               rows = [r for r in csv.reader(f) if len(r) >= 2][1:]
           with open("source/server/hash_table.qc", "w") as out:
-              out.write("struct asset_conversion_t { float old_path_crc; string old_path; string new_path; };\n")
+              out.write("struct asset_conversion_t { float old_path_crc; float crc_strlen; string old_path; string new_path; };\n")
               out.write(f"asset_conversion_t asset_conversion_table[{max(len(rows), 1)}] = {{\n")
               for i, r in enumerate(rows):
                   old_p = r[0].strip()
                   new_p = r[1].strip()
                   crc = zlib.crc32(old_p.encode("utf-8")) & 0xFFFF
                   comma = "," if i < len(rows) - 1 else ""
-                  out.write(f'    {{{crc}, "{old_p}", "{new_p}"}}{comma}\n')
+                  out.write(f'    {{{crc}, {len(old_p)}, "{old_p}", "{new_p}"}}{comma}\n')
               if not rows:
-                  out.write('    {0, "", ""}\n')
+                  out.write('    {0, 0, "", ""}\n')
               out.write("};\n")
           EOF
           chmod +x /tmp/shim/python3 tools/qc-compiler-gnu.sh bin/fteqcc-cli-lin
