@@ -44,6 +44,7 @@ void() zapper_cooldown;
 
 void() Spawn_Enemy =
 {
+
 	// temporarily prevent spawning
 	if (nuke_powerup_spawndelay > time)
 		return;
