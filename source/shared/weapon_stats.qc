@@ -4172,7 +4172,9 @@ void(float weptype) precache_extra =
 			precache_sound("sounds/weapons/crossbow/fuse.wav");
 			break;
 		case W_MONKEY:
+#ifndef CSQC
 			Monkey_Precache();
+#endif
 			break;
 		case W_COLT:
 		case W_BIATCH:

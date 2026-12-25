@@ -89,6 +89,7 @@ function main()
 	trap 'rm -f "${QUAKEC_LOG}"' EXIT
 	setup
 	compile_progs "ssqc" "Vril SSQC" -O3 -Ono-compound_jumps ${TEST_FLAG:+"${TEST_FLAG}"} -Wall
+	compile_progs "csqc" "FTE CSQC" -O3 -Ono-compound_jumps ${TEST_FLAG:+"${TEST_FLAG}"} -Wall
 }
 
 main
